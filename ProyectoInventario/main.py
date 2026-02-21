@@ -1,41 +1,62 @@
+# main.py
 from modelos.producto import Producto
 from servicios.inventario import Inventario
 
 
-def ejecutar():
-    inv = Inventario()
+def ejecutar_menu():
+    # Al crear el objeto, se cargará el archivo automáticamente
+    mi_inventario = Inventario()
 
     while True:
-        print("\n--- MENÚ DE INVENTARIO ---")
+        print("\n--- 📦 SISTEMA DE INVENTARIO MEJORADO ---")
         print("1. Añadir | 2. Eliminar | 3. Actualizar | 4. Buscar | 5. Listar | 6. Salir")
-        op = input("Selecciona: ")
 
-        if op == "1":
-            id_p = input("ID: ")
-            nom = input("Nombre: ")
-            can = int(input("Cant: "))
-            pre = float(input("Precio: "))
-            inv.añadir_producto(Producto(id_p, nom, can, pre))
+        opcion = input("Elija una opción: ")
 
-        elif op == "2":
-            inv.eliminar_producto(input("ID a borrar: "))
+        if opcion == "1":
+            try:
+                id_p = input("ID: ")
+                nom = input("Nombre: ")
+                can = int(input("Cantidad: "))
+                pre = float(input("Precio: "))
+                # El método añadir_producto ahora también guarda en el archivo
+                mi_inventario.añadir_producto(Producto(id_p, nom, can, pre))
+            except ValueError:
+                print("❌ Error: Ingrese valores numéricos válidos para stock y precio.")
 
-        elif op == "3":
-            id_p = input("ID a editar: ")
-            c = int(input("Nueva cantidad: "))
-            p = float(input("Nuevo precio: "))
-            inv.actualizar_producto(id_p, c, p)
+        elif opcion == "2":
+            id_p = input("ID del producto a eliminar: ")
+            if mi_inventario.eliminar_producto(id_p):
+                print("✨ Archivo actualizado tras eliminación.")
 
-        elif op == "4":
-            res = inv.buscar_producto(input("Nombre: "))
-            for r in res: print(r)
+        elif opcion == "3":
+            try:
+                id_p = input("ID a actualizar: ")
+                c = int(input("Nueva cantidad: "))
+                p = float(input("Nuevo precio: "))
+                if mi_inventario.actualizar_producto(id_p, c, p):
+                    print("✨ Cambios guardados en inventario.txt.")
+                else:
+                    print("❌ No se pudo actualizar: ID no encontrado.")
+            except ValueError:
+                print("❌ Error: Datos inválidos.")
 
-        elif op == "5":
-            inv.mostrar_todos()
+        elif opcion == "4":
+            nombre = input("Nombre a buscar: ")
+            resultados = mi_inventario.buscar_producto(nombre)
+            for r in resultados:
+                print(r)
 
-        elif op == "6":
+        elif opcion == "5":
+            print("\n--- INVENTARIO ACTUAL (Cargado de archivo) ---")
+            mi_inventario.mostrar_todos()
+
+        elif opcion == "6":
+            print("💾 Guardando cambios finales y saliendo...")
             break
+        else:
+            print("Opción no válida.")
 
 
 if __name__ == "__main__":
-    ejecutar()
+    ejecutar_menu()
